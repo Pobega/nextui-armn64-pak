@@ -1,0 +1,15 @@
+{
+  "name": "ARMN64",
+  "type": "EMU",
+  "description": "Nintendo 64 (armN64) libretro pak for NextUI",
+  "author": "Pobega",
+  "repo_url": "https://github.com/Pobega/nextui-armn64-pak",
+  "release_filename": "ARMN64.pak.zip",
+  "platforms": [
+    "tg5040",
+    "tg5050",
+    "h700"
+  ],
+  "launch": "launch.sh",
+  "version": "0.1.0"
+}
