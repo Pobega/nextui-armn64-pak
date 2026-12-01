@@ -18,7 +18,7 @@ Supports `tg5040` (TrimUI Smart Pro, TrimUI Brick, TrimUI Brick Pro), `tg5050` (
 
 ## Requirements
 
-- **NextUI** with MinArch OpenGL ES 3 hardware-rendering support (`SET_HW_RENDER`) for the GL renderer (or stock NextUI using the CPU software renderer).
+- **NextUI** (this PoC branch bundles a patched `minarch.elf` with OpenGL ES 3 hardware-rendering support (`SET_HW_RENDER`) and N64 RetroAchievements so it works on stock NextUI releases).
 - Compatible handheld:
   - **tg5040**: TrimUI Smart Pro, TrimUI Brick, TrimUI Brick Pro (Allwinner A133p / PowerVR GE8300)
   - **tg5050**: TrimUI Smart Pro S (Allwinner A523 / Mali-G57 MC1)
