@@ -37,6 +37,7 @@ $(SRC_DIR)/.patched: $(wildcard $(CURDIR)/patches/*.patch)
 	fi
 	@echo "Checking out $(ARMN64_COMMIT)..."
 	@git -C $(SRC_DIR) checkout -q -- .
+	@git -C $(SRC_DIR) clean -fdq
 	@git -C $(SRC_DIR) checkout -q $(ARMN64_COMMIT)
 	@echo "Applying patches..."
 	@for p in $(CURDIR)/patches/*.patch; do \
@@ -54,9 +55,15 @@ $(SRC_DIR)/.patched: $(wildcard $(CURDIR)/patches/*.patch)
 
 build: $(foreach p,$(PLATFORMS),build-$(p))
 
+# Enable armN64's Vulkan backend (vkgl + dma-buf GLES presenter) on PowerVR targets;
+# h700 (Mali-G31) has no Vulkan driver and runs full speed on GLES.
+VULKAN_tg5040 := ON
+VULKAN_tg5050 := ON
+VULKAN_h700   := OFF
+
 define BUILD_PLATFORM_RULE
 build-$(1): src
-	@echo "Building armn64_libretro.so for $(1)..."
+	@echo "Building armn64_libretro.so for $(1) (ARMN64_VULKAN=$$(VULKAN_$(1)))..."
 	@mkdir -p $(CORES_DIR)/$(1)
 	$$(CONTAINER_RUNTIME) run --rm $$(CONTAINER_MOUNT_OPTS) \
 		-v $$(CURDIR):/workspace:rw \
@@ -70,6 +77,7 @@ build-$(1): src
 				-DCMAKE_SYSTEM_NAME=Linux \
 				-DCMAKE_SYSTEM_PROCESSOR=aarch64 \
 				-DCMAKE_C_COMPILER=/opt/aarch64-nextui-linux-gnu/bin/aarch64-nextui-linux-gnu-gcc \
+				-DCMAKE_CXX_COMPILER=/opt/aarch64-nextui-linux-gnu/bin/aarch64-nextui-linux-gnu-g++ \
 				-DCMAKE_AR=/opt/aarch64-nextui-linux-gnu/bin/aarch64-nextui-linux-gnu-ar \
 				-DCMAKE_RANLIB=/opt/aarch64-nextui-linux-gnu/bin/aarch64-nextui-linux-gnu-ranlib \
 				-DCMAKE_FIND_ROOT_PATH=$$$$SYSROOT \
@@ -77,7 +85,9 @@ build-$(1): src
 				-DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=ONLY \
 				-DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=ONLY \
 				-DCMAKE_C_FLAGS="-mcpu=cortex-a53 -mtune=cortex-a53" \
-				-DARMN64_VULKAN=OFF \
+				-DCMAKE_CXX_FLAGS="-mcpu=cortex-a53 -mtune=cortex-a53" \
+				-DCMAKE_SHARED_LINKER_FLAGS="-static-libstdc++ -static-libgcc" \
+				-DARMN64_VULKAN=$$(VULKAN_$(1)) \
 				-DARMN64_TUNE=OFF \
 				-DARMN64_APP=OFF && \
 			cmake --build /workspace/build/cmake-$(1) --target armn64_libretro -j$$$$(nproc) && \
